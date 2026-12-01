@@ -1,250 +1,486 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="pt-BR">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Otimizador PC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
+        body {
+            background: url('wallpaper.jpg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
 
-    <title>BarCzar - Painel de Controle</title>
+        .painel {
+            background: rgba(15, 15, 15, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            width: 650px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
 
-    <!-- Bootstrap Core CSS -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
+        .abas {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
 
-    <!-- MetisMenu CSS -->
-    <link href="css/metisMenu.min.css" rel="stylesheet">
+        .aba {
+            color: #888;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-    <!-- Custom CSS -->
-    <link href="css/sb-admin-2.css" rel="stylesheet">
+        .aba:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.05);
+        }
 
-    <!-- Custom Fonts -->
-    <link href="css/font-awesome.min.css" rel="stylesheet" type="text/css">
+        .aba.ativa {
+            color: #00e676;
+            border-bottom: 2px solid #00e676;
+        }
 
-	<script src="http://ajax.googleapis.com/ajax/libs/jquery/2.0.0/jquery.min.js"></script> 
-    <xscript type="text/javascript" charset="utf-8" src="phonegap.js"></script>
+        .aba .icone {
+            font-size: 18px;
+        }
 
+        .conteudo {
+            display: none;
+        }
+
+        .conteudo.ativo {
+            display: block;
+        }
+
+        .grid-tweaks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .tweak-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.03);
+            padding: 12px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .tweak-item:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(0, 230, 118, 0.3);
+        }
+
+        .tweak-item.ativo {
+            border-color: rgba(0, 230, 118, 0.4);
+            background: rgba(0, 230, 118, 0.05);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #333;
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background: #00e676;
+        }
+
+        .toggle input:checked + .toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        .tweak-label {
+            color: #ddd;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .versao {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .logo {
+            color: #00e676;
+            font-size: 14px;
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        .btn-aplicar {
+            background: linear-gradient(135deg, #00e676, #00c853);
+            color: #000;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-aplicar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
+        }
+
+        .btn-aplicar:active {
+            transform: scale(0.95);
+        }
+
+        /* Notificação */
+        .notificacao {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 230, 118, 0.9);
+            color: #000;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+        }
+
+        .notificacao.mostrar {
+            transform: translateX(0);
+        }
+    </style>
 </head>
-
 <body>
 
-    <div id="wrapper">
-
-        <!-- Navigation -->
-        <nav class="navbar navbar-default navbar-static-top" role="navigation" style="margin-bottom: 0">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                    <span class="sr-only">Toggle navigation</span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                <a class="navbar-brand" href="index.html">Restaurante Bella Vista</a>
+    <div class="painel">
+        <div class="abas">
+            <div class="aba ativa" onclick="mudarAba('regedit', this)">
+                <span class="icone">⚙️</span> Regedit
             </div>
-            <!-- /.navbar-header -->
-
-
-            <!-- /.navbar-top-links -->
-
-            <div class="navbar-default sidebar" role="navigation">
-                <div class="sidebar-nav navbar-collapse">
-                    <ul class="nav" id="side-menu">
-                       
-                        <li>
-                            <a href="painel.html"><i class="fa fa-dashboard fa-fw"></i> Dashboard</a>
-                        </li>
-                     
-                                <li>
-                                    <a href="login.html">Login Page</a>
-                                </li>
-
-                    </ul>
-                </div>
-                <!-- /.sidebar-collapse -->
+            <div class="aba" onclick="mudarAba('aplicativos', this)">
+                <span class="icone">📦</span> Aplicativos
             </div>
-            <!-- /.navbar-static-side -->
-        </nav>
-
-        <!-- Page Content -->
-        <div id="page-wrapper">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <h1 class="page-header">Mesas Aguardando</h1>
-                    </div>
-				<div class="row">
-				
-				<!-- Mesa 1 - Azul -->
-                <div class="col-lg-3 col-md-6">
-                    <div class="panel panel-primary">
-                        <div class="panel-heading">
-                            <div class="row">
-                                <div class="col-xs-3">
-                                    <i class="fa  fa-5x"></i>
-                                </div>
-                                <div class="col-xs-9 text-right">
-                                    <div class="huge">26</div>
-                                    <div>00:35</div>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="#">
-                            <div class="panel-footer">
-                                <span class="pull-left">Cancelar</span>
-                                <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                                <div class="clearfix"></div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-				
-				<!-- mesa 2 -->
-				
-				 <div class="col-lg-3 col-md-6">
-                    <div class="panel panel-yellow">
-                        <div class="panel-heading">
-                            <div class="row">
-                                <div class="col-xs-3">
-                                    <i class="fa fa-support fa-5x"></i>
-                                </div>
-                                <div class="col-xs-9 text-right">
-                                    <div class="huge">3</div>
-                                    <div>01:10</div>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="#">
-                            <div class="panel-footer">
-                                <span class="pull-left">Cancelar Chamado</span>
-                                <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                                <div class="clearfix"></div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-				
-				<!-- mesa 3 -->
-                <div class="col-lg-3 col-md-6">
-                    <div class="panel panel-red">
-                        <div class="panel-heading">
-                            <div class="row">
-                                <div class="col-xs-3">
-                                    <i class="fa fa-support fa-5x"></i>
-                                </div>
-                                <div class="col-xs-9 text-right">
-                                    <div class="huge">12</div>
-                                    <div>01:35</div>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="#">
-                            <div class="panel-footer">
-                                <span class="pull-left">Cancelar Chamado</span>
-                                <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                                <div class="clearfix"></div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-				<!-- mesa 4-->
-                <div class="col-lg-3 col-md-6">
-                    <div class="panel panel-red">
-                        <div class="panel-heading">
-                            <div class="row">
-                                <div class="col-xs-3">
-                                    <i class="fa fa-support fa-5x"></i>
-                                </div>
-                                <div class="col-xs-9 text-right">
-                                    <div class="huge">13</div>
-                                    <div>01:44</div>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="#">
-                            <div class="panel-footer">
-                                <span class="pull-left">Cancelar Chamado</span>
-                                <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                                <div class="clearfix"></div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+            <div class="aba" onclick="mudarAba('limpeza', this)">
+                <span class="icone">🧹</span> Limpeza
             </div>
-            <!-- /.row -->
-			
-				<div class="row">
-				
-				<!-- Mesa 1 - Azul -->
-
-				
-				<!-- mesa 2 -->
-
-			
-				<!-- mesa 3 -->
-				 <!--
-                <div class="col-lg-3 col-md-6">
-                    <div class="panel panel-red">
-                        <div class="panel-heading">
-                            <div class="row">
-                                <div class="col-xs-3">
-                                    <i class="fa fa-support fa-5x"></i>
-                                </div>
-                                <div class="col-xs-9 text-right">
-                                    <div class="huge">12</div>
-                                    <div>01:35</div>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="#">
-                            <div class="panel-footer">
-                                <span class="pull-left">Cancelar Chamado</span>
-                                <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                                <div class="clearfix"></div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-				-->
-				<!-- mesa 4-->
-				<!--
-                <div class="col-lg-3 col-md-6">
-                    <div class="panel panel-red">
-                        <div class="panel-heading">
-                            <div class="row">
-                                <div class="col-xs-3">
-                                    <i class="fa fa-support fa-5x"></i>
-                                </div>
-                                <div class="col-xs-9 text-right">
-                                    <div class="huge">13</div>
-                                    <div>01:44</div>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="#">
-                            <div class="panel-footer">
-                                <span class="pull-left">Cancelar Chamado</span>
-                                <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                                <div class="clearfix"></div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            
-			</div> 
-			-->
-            <!-- /.row -->
-
-            </div>
-            <!-- /.container-fluid -->
         </div>
-        <!-- /#page-wrapper -->
 
+        <!-- ABA REGEDIT -->
+        <div class="conteudo ativo" id="regedit">
+            <div class="grid-tweaks">
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="diminuir-processos">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Diminuir Processos</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="disable-prefetcher">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Disable Prefetcher</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="tweaks-gpu">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Tweaks Placa de Vídeo</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="ajustes-registro">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Ajustes de Registro</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="disable-superfetch">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Disable Superfetch</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="game-optimizations">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">GameOptimizations</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="despertar-nucleos">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Despertar Núcleos</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="ajuste-ui">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Ajuste da UI</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="menu-show-delay">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">MenuShowDelay</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="fullscreen-fix">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Fullscreen Fix</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="liberar-cpu">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Liberar uso de CPU</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="disable-power-throttling">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Disable Power Throttling</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="prioridade-cpu">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Prioridade CPU</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="diminuir-servicos">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Diminuir Serviços</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="defender-off">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Windows Defender OFF</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="gpu-tweaks">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">GPU Tweaks</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="disable-telemetria">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Disable Telemetria</span>
+                </label>
+
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="tempo-resposta">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Tempo de Resposta</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- ABA APLICATIVOS -->
+        <div class="conteudo" id="aplicativos">
+            <div class="grid-tweaks">
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="remover-edge">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Remover Edge</span>
+                </label>
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="remover-onedrive">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Remover OneDrive</span>
+                </label>
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="remover-cortana">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Remover Cortana</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- ABA LIMPEZA -->
+        <div class="conteudo" id="limpeza">
+            <div class="grid-tweaks">
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="limpar-temp">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Limpar Pasta Temp</span>
+                </label>
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="limpar-cache">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Limpar Cache DNS</span>
+                </label>
+                <label class="tweak-item">
+                    <div class="toggle">
+                        <input type="checkbox" data-tweak="limpar-lixeira">
+                        <span class="toggle-slider"></span>
+                    </div>
+                    <span class="tweak-label">Esvaziar Lixeira</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span class="versao">Versão | 1.0</span>
+            <button class="btn-aplicar" onclick="aplicarTweaks()">⚡ APLICAR</button>
+            <span class="logo">TEAM ANTILAG</span>
+        </div>
     </div>
-    <!-- /#wrapper -->
 
+    <div class="notificacao" id="notificacao">✅ Tweaks aplicados com sucesso!</div>
 
+    <script>
+        function mudarAba(abaId, elemento) {
+            document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+            document.querySelectorAll('.conteudo').forEach(c => c.classList.remove('ativo'));
+            elemento.classList.add('ativa');
+            document.getElementById(abaId).classList.add('ativo');
+        }
+
+        function aplicarTweaks() {
+            const tweaksAtivos = [];
+            document.querySelectorAll('.tweak-item input:checked').forEach(input => {
+                tweaksAtivos.push(input.dataset.tweak);
+            });
+
+            // Salvar no localStorage
+            localStorage.setItem('tweaksSelecionados', JSON.stringify(tweaksAtivos));
+
+            // Mostrar notificação
+            const notif = document.getElementById('notificacao');
+            notif.classList.add('mostrar');
+            setTimeout(() => notif.classList.remove('mostrar'), 3000);
+
+            console.log('Tweaks aplicados:', tweaksAtivos);
+        }
+
+        // Carregar tweaks salvos
+        window.addEventListener('load', () => {
+            const salvos = JSON.parse(localStorage.getItem('tweaksSelecionados') || '[]');
+            salvos.forEach(tweak => {
+                const input = document.querySelector(`[data-tweak="${tweak}"]`);
+                if (input) {
+                    input.checked = true;
+                    input.closest('.tweak-item').classList.add('ativo');
+                }
+            });
+        });
+
+        // Efeito visual nos toggles
+        document.querySelectorAll('.tweak-item input').forEach(input => {
+            input.addEventListener('change', function() {
+                this.closest('.tweak-item').classList.toggle('ativo', this.checked);
+            });
+        });
+    </script>
 </body>
-
 </html>
